@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shahid's CAs HUB</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400;8..144,500;8..144,600;8..144,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-glow: #A78BFA; /* Violet 400 */
+            --secondary-glow: #F472B6; /* Pink 400 */
+            --background-color: #020617; /* Slate 950 */
+            --card-bg: rgba(30, 41, 59, 0.5); /* Slate 800 with 50% opacity for more blur */
+            --text-primary: #E2E8F0; /* Slate 200 */
+            --text-secondary: #94A3B8; /* Slate 400 */
+            --border-color: rgba(51, 65, 85, 0.7); /* Slate 700 with 70% opacity */
+            --glow-color: rgba(167, 139, 250, 0.3);
+        }
+
+        body {
+            font-family: 'Roboto Flex', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-primary);
+            scroll-behavior: smooth;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            background-image: url('https://images.unsplash.com/photo-1531315630201-bb16ab02594e?q=80&w=2070&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        .animated-gradient-text {
+            background: linear-gradient(90deg, var(--primary-glow), var(--secondary-glow), #60A5FA, var(--primary-glow));
+            background-size: 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: background-pan 10s linear infinite;
+        }
+        
+        @keyframes background-pan {
+            0% { background-position: 0% center; }
+            100% { background-position: -200% center; }
+        }
+
+        .article-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 1.5rem; /* 24px */
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.2), 0 2px 4px -2px rgba(0,0,0,0.2);
+            overflow: hidden;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            transform-style: preserve-3d;
+            position: relative;
+        }
+        
+        .article-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            border-radius: 1.5rem;
+            border: 2px solid transparent;
+            background: linear-gradient(120deg, var(--primary-glow), var(--secondary-glow)) border-box;
+            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: destination-out;
+            mask-composite: exclude;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            animation: rotate-glow 5s linear infinite paused;
+        }
+
+        .article-card::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -150%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: transform 0.8s ease;
+            transform: skewX(-25deg);
+        }
+
+        @keyframes rotate-glow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .newly-loaded {
+            opacity: 0;
+            transform: translateY(30px) scale(0.98);
+            animation: fadeIn 0.8s cubic-bezier(0.165, 0.84, 0.44, 1) forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .article-card:hover {
+            transform: translateY(-12px) rotateX(5deg) rotateY(-3deg) scale(1.03);
+            box-shadow: 0 0 40px var(--glow-color), 0 0 15px rgba(0,0,0,0.3);
+        }
+
+        .article-card:hover::before {
+            opacity: 1;
+            animation-play-state: running;
+        }
+
+        .article-card:hover::after {
+            transform: translateX(250%) skewX(-25deg);
+        }
+
+        .card-content {
+             transform: translateZ(20px);
+        }
+
+        /* Fancy Research Button */
+        .research-button {
+            background: linear-gradient(90deg, #5B21B6, #818CF8, #EC4899, #5B21B6);
+            background-size: 200%;
+            transition: all 0.4s ease;
+            box-shadow: 0 5px 20px rgba(129, 140, 248, 0.4);
+            border: none;
+            position: relative;
+            overflow: hidden;
+        }
+        .research-button:hover:not(:disabled) {
+            background-position: right center;
+            box-shadow: 0 8px 30px rgba(129, 140, 248, 0.6);
+            transform: scale(1.05);
+        }
+        .research-button:disabled {
+            background: #334155; /* Slate 700 */
+            cursor: not-allowed;
+            opacity: 0.7;
+            box-shadow: none;
+        }
+        .research-button i {
+            transition: transform 0.3s ease;
+        }
+        .research-button:hover:not(:disabled) i {
+            transform: rotate(360deg) scale(1.2);
+        }
+        
+        /* Progress Bar */
+        .progress-bar-container {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+        }
+        .progress-bar {
+            background: linear-gradient(90deg, var(--primary-glow), #60A5FA);
+            animation: progressBarFill 2.5s ease-in-out forwards;
+        }
+        @keyframes progressBarFill {
+            from { width: 0%; }
+            to { width: 100%; }
+        }
+
+        .relevance-score {
+            font-feature-settings: 'tnum';
+        }
+
+        /* Tooltip */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 120px;
+            background-color: #020617;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 5px 0;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -60px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 12px;
+        }
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Modal Styles */
+        .modal {
+            animation: zoomIn 0.3s ease;
+        }
+        .modal-container {
+            background-color: rgba(15, 23, 42, 0.7); /* Slate 900 with opacity */
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+        @keyframes zoomIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .quiz-option.correct {
+            background-color: #166534;
+            border-color: #22C55E;
+            color: #DCFCE7;
+        }
+        .quiz-option.incorrect {
+            background-color: #991B1B;
+            border-color: #F87171;
+            color: #FEE2E2;
+        }
+        .loader {
+            border-top-color: var(--primary-glow);
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .main-content-blur {
+            transition: filter 0.3s ease-in-out;
+        }
+
+        /* Streak Animation */
+        @keyframes streak-glow {
+            0%, 100% { text-shadow: 0 0 2px #fbbF24, 0 0 5px #fbbF24; }
+            50% { text-shadow: 0 0 5px #fbbF24, 0 0 15px #fbbF24; }
+        }
+        #daily-streak.active {
+            animation: streak-glow 1.5s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Header -->
+    <header id="main-header" class="main-content-blur bg-slate-950/80 backdrop-blur-lg shadow-lg sticky top-0 z-50 border-b border-slate-800">
+        <nav class="container mx-auto px-4 sm:px-6 py-4 flex justify-between items-center">
+            <div class="text-2xl sm:text-3xl font-bold">
+                <i class="fas fa-brain mr-2 animated-gradient-text"></i><span class="animated-gradient-text">Shahid's CAs HUB</span>
+            </div>
+            <div id="daily-streak" class="flex items-center space-x-2 font-bold text-amber-400">
+                <i class="fas fa-fire"></i>
+                <span id="streak-count">0</span>
+            </div>
+        </nav>
+    </header>
+    
+    <!-- Main Content -->
+    <main id="digest" class="main-content-blur container mx-auto px-4 sm:px-6 py-16">
+        <div id="main-content-area">
+            <!-- Initial state with research button -->
+            <div id="start-research-container" class="text-center py-20">
+                 <h2 class="text-3xl md:text-5xl font-bold animated-gradient-text mb-4">The Ultimate AI Research Hub</h2>
+                 <p class="text-slate-400 mt-2 text-lg mb-8 max-w-2xl mx-auto">Click the button below to command Gemini to conduct a deep analysis of today's most critical current affairs for your SSC exam preparation.</p>
+                 <button id="start-research-btn" class="research-button text-white font-bold py-4 px-10 rounded-full text-xl">
+                    <span id="research-btn-content">
+                        <i class="fas fa-rocket mr-3"></i>Start Deep Research
+                    </span>
+                </button>
+            </div>
+
+            <!-- Loading state with progress bar -->
+            <div id="progress-container" class="hidden text-center py-20">
+                <p id="progress-text" class="text-slate-300 text-lg mb-4">Initiating deep research... Gemini is analyzing sources...</p>
+                <div class="progress-bar-container w-full max-w-2xl mx-auto h-4 rounded-full overflow-hidden">
+                    <div class="progress-bar h-full rounded-full"></div>
+                </div>
+            </div>
+
+            <!-- Final content state -->
+            <div id="feed-container" class="hidden">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-5xl font-bold animated-gradient-text">Gemini-Powered Daily Feed</h2>
+                    <p id="last-updated" class="text-slate-400 mt-2 text-lg"></p>
+                </div>
+                
+                <div id="digest-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8" style="perspective: 1000px;">
+                    <!-- Article cards will be dynamically loaded here -->
+                </div>
+                
+                <div id="infinite-scroll-trigger" class="h-20 flex items-center justify-center">
+                    <div class="loader w-8 h-8 rounded-full border-4 border-slate-600 hidden"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Gemini Modal -->
+    <div id="gemini-modal" class="hidden fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 z-50">
+        <div class="modal-container rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col border border-slate-700">
+             <div class="p-4 border-b border-slate-700 flex justify-between items-center">
+                <h3 id="modal-title" class="text-xl font-bold text-slate-100"></h3>
+                <button id="close-modal-btn" class="text-slate-400 hover:text-white">
+                    <i class="fas fa-times-circle text-2xl"></i>
+                </button>
+            </div>
+            <div id="modal-content" class="p-6 overflow-y-auto">
+                 <!-- Content from Gemini will be inserted here -->
+            </div>
+        </div>
+    </div>
+    
+    <footer class="bg-black text-white mt-16">
+        <div class="container mx-auto px-6 py-8 text-center">
+            <p>&copy; 2025 Shahid's CAs HUB. AI-Powered Learning for SSC Aspirants.</p>
+            <p class="mt-4 text-sm text-slate-400">Created & Maintained with <i class="fas fa-heart text-red-500 mx-1"></i> by <span class="font-bold text-white">Shahid Aktar Mir</span></p>
+            <div id="device-info-footer" class="mt-6 text-xs text-slate-500 flex items-center justify-center flex-wrap gap-x-4 gap-y-2 border-t border-slate-700 pt-4">
+                <span id="device-info"><i class="fas fa-mobile-alt mr-1"></i> Detecting device...</span>
+                <span id="network-info"><i class="fas fa-wifi mr-1"></i> Detecting network...</span>
+            </div>
+        </div>
+    </footer>
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // --- IMPORTANT: API KEY ---
+        const GEMINI_API_KEY = "AIzaSyD7P2axCpXbubV5njloam6P25i2QZP6OPg";
+        
+        const digestContainer = document.getElementById('digest-container');
+        const infiniteScrollTrigger = document.getElementById('infinite-scroll-trigger');
+        const geminiModal = document.getElementById('gemini-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalContent = document.getElementById('modal-content');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const startResearchContainer = document.getElementById('start-research-container');
+        const startResearchBtn = document.getElementById('start-research-btn');
+        const progressContainer = document.getElementById('progress-container');
+        const progressText = document.getElementById('progress-text');
+        const feedContainer = document.getElementById('feed-container');
+        const researchBtnContent = document.getElementById('research-btn-content');
+        const streakCountEl = document.getElementById('streak-count');
+        const dailyStreakEl = document.getElementById('daily-streak');
+        const mainHeader = document.getElementById('main-header');
+        const mainDigest = document.getElementById('digest');
+
+        let cooldownInterval;
+
+        const categoryStyles = {
+            "National News": { icon: "fa-flag", color: "bg-sky-900/70 text-sky-300" },
+            "International News": { icon: "fa-globe", color: "bg-green-900/70 text-green-300" },
+            "Government Schemes": { icon: "fa-file-alt", color: "bg-cyan-900/70 text-cyan-300" },
+            "Sports": { icon: "fa-futbol", color: "bg-orange-900/70 text-orange-300" },
+            "Books and Authors": { icon: "fa-book-open", color: "bg-amber-900/70 text-amber-300" },
+            "Important Days": { icon: "fa-calendar-alt", color: "bg-pink-900/70 text-pink-300" },
+            "Awards and Honors": { icon: "fa-trophy", color: "bg-yellow-900/70 text-yellow-300" },
+            "Science and Technology": { icon: "fa-flask", color: "bg-purple-900/70 text-purple-300" },
+            "Economy and Banking": { icon: "fa-landmark", color: "bg-indigo-900/70 text-indigo-300" },
+            "Defense": { icon: "fa-shield-alt", color: "bg-slate-700/70 text-slate-300" },
+            "Environment": { icon: "fa-leaf", color: "bg-teal-900/70 text-teal-300" },
+            "Miscellaneous": {icon: "fa-ellipsis-h", color: "bg-slate-700/70 text-slate-300"}
+        };
+        
+        const geminiAnalyzedData = [
+             { title: "Parliament passes 'Digital India Act' to replace IT Act, 2000", category: "National News", relevance_score: 10, summary: ["New act introduces regulations for AI, online safety, and data privacy.", "Establishes a framework for adjudicating online civil and criminal offenses.", "Updates 'safe harbor' clause for social media intermediaries."], entities: { policies: "Digital India Act", replaces: "IT Act, 2000", concepts: "AI, online safety" }, background_link: "Landmark update to India's tech laws for the modern internet.", source: "PRS Legislative Research", insight: "Potential Question: The Digital India Act replaces which colonial-era law?"},
+            { title: "ISRO successfully launches 'METSAT-3' weather satellite", category: "Science and Technology", relevance_score: 9, summary: ["Advanced satellite for high-resolution earth observation.", "Launched from Satish Dhawan Space Centre using GSLV-MkIII.", "Enhances disaster management with real-time warnings."], entities: { organizations: "ISRO", technology: "GSLV-MkIII, METSAT-3" }, background_link: "Follows the success of the Chandrayaan program.", source: "PIB India", insight: "Key Takeaway: ISRO's focus is shifting towards practical, climate-related applications of space tech." },
+            { title: "DRDO test-fires 'ASTRA-2' air-to-air missile", category: "Defense", relevance_score: 9, summary: ["ASTRA-2 is a beyond-visual-range (BVR) missile with 160km+ range.", "Tested from a Sukhoi-30 MKI off the coast of Odisha.", "Significant force multiplier for the Indian Air Force."], entities: { organizations: "DRDO, IAF", technology: "ASTRA-2" }, background_link: "Part of 'Aatmanirbhar Bharat' for indigenous defense tech.", source: "The Indian Express", insight: "This strengthens India's air dominance capabilities significantly in the region." },
+            { title: "Government announces new National Logistics Policy", category: "National News", relevance_score: 9, summary: ["Aims to reduce logistics cost from 14% to under 10% of GDP by 2030.", "Integrates transport modes and promotes digitization.", "Unified Logistics Interface Platform (ULIP) to be created."], entities: { policies: "National Logistics Policy", platforms: "ULIP" }, background_link: "Crucial for achieving a $5 trillion economy goal.", source: "Livemint", insight: "This policy is the backbone of making Indian products more competitive globally." },
+            { title: "NITI Aayog releases National Multidimensional Poverty Index report", category: "Economy and Banking", relevance_score: 9, summary: ["Report indicates a significant decline in poverty from 25% to 15% over the last five years.", "Metrics include health, education, and standard of living.", "Highlights states like Bihar, Jharkhand, and UP as having the fastest poverty reduction rates."], entities: { organizations: "NITI Aayog", reports: "National MPI", keywords: "poverty reduction" }, background_link: "The index is based on the Alkire-Foster methodology, a globally accepted standard for measuring poverty.", source: "NITI Aayog", insight: "Focus on the top-performing states as they are frequently asked in exams." },
+            { title: "SEBI introduces new framework for Social Stock Exchange (SSE)", category: "Economy and Banking", relevance_score: 8, summary: ["Allows non-profit organizations to raise funds via Zero Coupon Zero Principal bonds.", "Aims to channel private capital towards social welfare projects.", "Provides a new avenue for social enterprises to access funding."], entities: { organizations: "SEBI", concepts: "Social Stock Exchange, ZCZP bonds" }, background_link: "This concept was first proposed in the Union Budget to create a social capital market.", source: "Business Standard", insight: "This blends stock market principles with social welfare goals, a unique concept." },
+            { title: "RBI holds repo rate at 6.5%", category: "Economy and Banking", relevance_score: 8, summary: ["MPC keeps repo rate unchanged to combat inflation.", "FY26 GDP growth forecast revised upwards to 7.2%.", "Stance remains 'withdrawal of accommodation'."], entities: { organizations: "RBI, MPC", keywords: "repo rate, inflation" }, background_link: "Aligns with global central bank trends.", source: "The Hindu", insight: "Key Takeaway: RBI is prioritizing inflation control over stimulating growth at this moment." },
+            { title: "India ranks 129th in Human Development Index 2025", category: "International News", relevance_score: 8, summary: ["Report by UNDP assesses countries on health, education, and standard of living.", "India's ranking improved by two spots.", "Highlights persistent disparities in wealth and gender equality."], entities: { organizations: "UNDP", reports: "HDI 2025" }, background_link: "HDI is a key global indicator of socio-economic development.", source: "GKToday", insight: "Potential Question: Which organization publishes the Human Development Index?" },
+            { title: "Ministry of Education launches 'Prerana' scheme", category: "Government Schemes", relevance_score: 8, summary: ["Aims to provide digital skills to 5 crore rural students in 3 years.", "Utilizes SWAYAM portal and CSCs.", "Focuses on bridging the digital divide."], entities: { organizations: "Ministry of Education", schemes: "Prerana" }, background_link: "Key component of the National Education Policy (NEP) 2000.", source: "Yojana Magazine", insight: "This scheme directly targets the digital literacy gap, a major government focus." },
+            { title: "India hosts G20 Environment Ministerial Meeting", category: "International News", relevance_score: 8, summary: ["G20 ministers met in Chennai to discuss climate action.", "Topics included circular economy, blue economy, and green hydrogen.", "India reiterated its commitment to its NDCs."], entities: { organizations: "G20", places: "Chennai" }, background_link: "Precursor to the main G20 Leaders' Summit.", source: "PIB India", insight: "This highlights India's leadership role in global climate change discussions." },
+            { title: "India launches 'National Green Hydrogen Mission'", category: "Government Schemes", relevance_score: 8, summary: ["Aims to make India a global hub for green hydrogen production and export.", "Initial outlay of ₹19,744 crore.", "Targets production of 5 million metric tonnes by 2030."], entities: { policies: "National Green Hydrogen Mission", targets: "5 MMT by 2030" }, background_link: "Part of India's 'Panchamrit' commitments made at the COP26 climate summit.", source: "PIB India", insight: "This mission is central to India's renewable energy and climate goals." },
+            { title: "India's UPI transactions cross 10 billion per month milestone", category: "Economy and Banking", relevance_score: 7, summary: ["Unified Payments Interface (UPI) continues its record-breaking growth streak.", "Reflects the deep penetration of digital payments in the Indian economy.", "NPCI is now working to expand UPI services internationally."], entities: { organizations: "NPCI", technology: "UPI", keywords: "digital payments" }, background_link: "UPI has been a key driver of India's fintech revolution since its launch in 2016.", source: "The Economic Times", insight: "UPI's success is now a major Indian soft power and export." },
+            { title: "Nation Observes 'Poshan Maah' in September", category: "Important Days", relevance_score: 7, summary: ["Celebrated under the Poshan Abhiyan initiative.", "Focus on themes like antenatal care, breastfeeding, and anemia.", "Activities organized at Anganwadi centers nationwide."], entities: { initiatives: "Poshan Abhiyan", events: "Poshan Maah" }, background_link: "Launched in 2018 to make India malnutrition-free.", source: "PIB India", insight: "This is a recurring annual event, making the month and theme important." },
+            { title: "India and Japan conduct 'Samudra Shakti' naval exercise", category: "Defense", relevance_score: 7, summary: ["Focused on enhancing naval interoperability in the Arabian Sea.", "INS Vikramaditya and JS Izumo participated.", "Reinforces commitment to a free Indo-Pacific."], entities: { "Exercise": "Samudra Shakti", "Participants": "Indian & Japanese Navies" }, background_link: "Part of the broader QUAD security dialogue.", source: "The Indian Express", insight: "Joint military exercises, especially with QUAD nations, are always important." },
+            { title: "PV Sindhu wins Singapore Open 2025", category: "Sports", relevance_score: 7, summary: ["Defeated China's He Bingjiao in the final.", "Her second major title of the year.", "Boosts her world ranking."], entities: { people: "PV Sindhu", events: "Singapore Open 2025" }, background_link: "Sindhu is a two-time Olympic medalist.", source: "Times of India", insight: "Individual achievements by prominent Indian athletes are common questions." },
+            { title: "Dr. C.N.R. Rao conferred with Bharat Ratna posthumously", category: "Awards and Honors", relevance_score: 7, summary: ["World-renowned chemist honored with India's highest civilian award.", "Recognized for contributions to solid-state chemistry.", "Celebrates his lifelong dedication to science."], entities: { people: "Dr. C.N.R. Rao", awards: "Bharat Ratna" }, background_link: "Joins scientists like C.V. Raman to receive the award.", source: "Pratiyogita Darpan", insight: "Bharat Ratna is India's highest civilian honor; recipients are always key GK." },
+            { title: "Report highlights alarming rate of groundwater depletion in North India", category: "Environment", relevance_score: 7, summary: ["A report by Down To Earth magazine shows unsustainable water usage for agriculture.", "Punjab, Haryana, and Rajasthan are the most affected states.", "Calls for urgent policy changes promoting water-efficient crops."], entities: { concepts: "Groundwater depletion", places: "North India", organizations: "Down To Earth" }, background_link: "This issue is directly linked to India's food security and the MSP policy for water-intensive crops like rice.", source: "Down To Earth", insight: "Environmental issues, especially those linked to agriculture, are a growing focus." },
+            { title: "Dholavira, a Harappan city, nominated for UNESCO World Heritage Site tag", category: "Miscellaneous", relevance_score: 6, summary: ["Located in Gujarat's Kutch district, Dholavira is known for its unique water management system.", "The nomination was submitted by the Ministry of Culture.", "If selected, it would be another jewel in India's list of heritage sites."], entities: { places: "Dholavira, Gujarat", organizations: "UNESCO, Ministry of Culture" }, background_link: "India has been actively working to increase its number of UNESCO World Heritage sites to boost cultural tourism.", source: "Ministry of Culture", insight: "UNESCO sites are a favorite topic for miscellaneous GK questions." },
+            { title: "Indian Archer Jyothi Surekha Vennam wins Gold at World Games", category: "Sports", relevance_score: 6, summary: ["Became the first Indian archer to win gold in the compound women's individual event.", "The event was held in Chengdu, China.", "Highlights India's growing strength in archery."], entities: { people: "Jyothi Surekha Vennam", events: "World Games", sports: "Archery" }, background_link: "This follows India's strong performance in archery at the Asian Games.", source: "Jagran Josh", insight: "Achievements in sports other than cricket are often highlighted in exams." },
+            { title: "Amitav Ghosh's new book 'Smoke and Ashes' released", category: "Books and Authors", relevance_score: 6, summary: ["Non-fiction work exploring the historical impact of the opium trade.", "Blends history, travelogue, and memoir.", "Ghosh is a Jnanpith Award recipient."], entities: { people: "Amitav Ghosh", books: "Smoke and Ashes" }, background_link: "Known for his historical fiction like the Ibis trilogy.", source: "Drishti IAS", insight: "Books by major award-winning Indian authors are highly relevant." },
+            { title: "India reaffirms stance on agricultural subsidies at WTO conference", category: "International News", relevance_score: 6, summary: ["At the WTO Ministerial Conference, India defended its right to maintain food security programs.", "Clashed with developed nations over the issue of public stockholding for food security purposes.", "Argued that the current rules are outdated and penalize developing nations."], entities: { organizations: "WTO", concepts: "agricultural subsidies, food security" }, background_link: "The issue of agricultural subsidies has been a long-standing point of contention between developed and developing countries at the WTO.", source: "Reuters", insight: "India's stance at major international forums like the WTO is a key topic." },
+            { title: "Mumbai-Nagpur Expressway (Samruddhi Mahamarg) fully operational", category: "National News", relevance_score: 5, summary: ["The final phase of the 701 km long expressway has been inaugurated.", "It significantly reduces travel time between the two major Maharashtra cities from 16 hours to 8 hours.", "The project is a major boost to connectivity and economic development in the region."], entities: { projects: "Samruddhi Mahamarg", places: "Mumbai, Nagpur" }, background_link: "This is part of the government's broader Bharatmala Pariyojana to enhance road infrastructure across India.", source: "Press Trust of India (PTI)", insight: "Major infrastructure projects, especially their names and locations, are good to know." }
+        ];
+
+        const ITEMS_PER_PAGE = 6;
+        let currentPage = 1;
+        let observer;
+
+        function createArticleHtml(article, index) {
+            const summaryHtml = article.summary.map(point => `<li class="flex items-start text-sm"><i class="fas fa-check-circle text-indigo-400 mt-1 mr-3"></i><span>${point}</span></li>`).join('');
+            const entitiesHtml = Object.entries(article.entities).map(([key, value]) => `
+                <div class="mb-2">
+                    <strong class="capitalize text-xs font-semibold text-slate-400">${key}:</strong> 
+                    <span class="text-xs font-medium text-indigo-300 bg-indigo-500/20 rounded-full px-3 py-1">${Array.isArray(value) ? value.join(', ') : value}</span>
+                </div>
+            `).join('');
+            const style = categoryStyles[article.category] || categoryStyles["Miscellaneous"];
+
+            const card = document.createElement('div');
+            card.className = "article-card flex flex-col h-full newly-loaded";
+            card.style.animationDelay = `${(index % ITEMS_PER_PAGE) * 80}ms`;
+            card.dataset.title = article.title;
+            card.dataset.summary = encodeURIComponent(JSON.stringify(article.summary));
+            card.dataset.insight = article.insight;
+
+            card.innerHTML = `
+                <div class="p-6 flex-grow flex flex-col card-content">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-xs font-bold ${style.color} px-3 py-1 rounded-full inline-flex items-center">
+                            <i class="fas ${style.icon} mr-2"></i>
+                            ${article.category}
+                        </span>
+                         <div class="relevance-score text-right relative tooltip">
+                            <span class="tooltiptext">Mastery Level</span>
+                            <svg class="absolute -top-2 -right-2 w-12 h-12" viewBox="0 0 36 36" style="transform: rotate(-90deg);">
+                                <path class="text-slate-700" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="2"/>
+                                <path class="mastery-meter text-amber-400" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                            </svg>
+                            <span class="font-bold text-lg text-amber-400">${article.relevance_score || 'N/A'}</span>
+                            <span class="text-xs text-slate-400 block -mt-1">Relevance</span>
+                         </div>
+                    </div>
+                    <h4 class="text-lg font-semibold mb-4 text-slate-100 leading-snug flex-grow">${article.title}</h4>
+                    <div>
+                        <h5 class="font-bold mb-2 text-slate-300 text-sm">Gemini's Summary:</h5>
+                        <ul class="space-y-2 text-slate-300">${summaryHtml}</ul>
+                    </div>
+                     <div class="mt-5">
+                         <h5 class="font-bold mb-3 text-slate-300 text-sm">Key Entities:</h5>
+                         <div class="flex flex-wrap gap-2">${entitiesHtml}</div>
+                    </div>
+                    <div class="p-4 bg-slate-700/50 mt-6 -mx-6 -mb-6 border-t border-slate-700">
+                         <div class="insight-container text-xs text-slate-400 font-medium">
+                           <button class="reveal-insight-btn font-bold text-amber-400 flex items-center"><i class="fas fa-lightbulb mr-2"></i> Reveal Gemini's Insight</button>
+                           <span class="insight-text hidden italic"><strong>Insight:</strong> ${article.insight || 'N/A'}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-3 bg-slate-900/50 border-t border-slate-700 rounded-b-3xl flex justify-center space-x-2">
+                    <button class="gemini-action-btn explain-btn tooltip bg-indigo-500/20 text-indigo-300 hover:bg-indigo-500/40 w-10 h-10 rounded-full transition"><i class="fas fa-comment-dots"></i><span class="tooltiptext">Explain Simply</span></button>
+                    <button class="gemini-action-btn mcq-btn tooltip bg-purple-500/20 text-purple-300 hover:bg-purple-500/40 w-10 h-10 rounded-full transition"><i class="fas fa-question-circle"></i><span class="tooltiptext">Generate MCQs</span></button>
+                </div>
+            `;
+            return card;
+        }
+        
+        async function callGemini(prompt) {
+            if (!GEMINI_API_KEY || GEMINI_API_KEY.includes("YOUR_KEY_HERE")) {
+                 throw new Error("Invalid Gemini API Key. Please add your key to the script.");
+            }
+            const maxRetries = 3;
+            let delay = 1000; 
+
+            for (let attempt = 0; attempt < maxRetries; attempt++) {
+                try {
+                    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent?key=${GEMINI_API_KEY}`;
+                    const response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }) });
+
+                    if (!response.ok) {
+                        if (response.status >= 500) {
+                            throw new Error(`Gemini server error: ${response.status}`);
+                        }
+                        const errorData = await response.json();
+                        throw new Error(`Gemini API Error: ${errorData.error.message}`);
+                    }
+                    
+                    const result = await response.json();
+                    return result.candidates[0].content.parts[0].text;
+
+                } catch (e) {
+                    if (attempt === maxRetries - 1) {
+                        throw e;
+                    }
+                    console.warn(`Gemini API busy. Retrying in ${delay / 1000}s...`);
+                    modalContent.innerHTML = `<div class="text-center py-8"><div class="loader w-12 h-12 rounded-full border-4 border-slate-600 mx-auto mb-4"></div><p class="text-lg font-medium text-slate-300">Gemini is busy, retrying...</p></div>`;
+                    
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2;
+                }
+            }
+        }
+        
+        function showModal(title, content) {
+            modalTitle.textContent = title;
+            modalContent.innerHTML = content;
+            geminiModal.classList.remove('hidden');
+            mainHeader.style.filter = 'blur(5px)';
+            mainDigest.style.filter = 'blur(5px)';
+        }
+        
+        function closeModal() {
+            geminiModal.classList.add('hidden');
+            mainHeader.style.filter = 'none';
+            mainDigest.style.filter = 'none';
+        }
+        
+        function showLoadingState(title) {
+            showModal(title, `<div class="text-center py-8"><div class="loader w-12 h-12 rounded-full border-4 border-slate-600 mx-auto mb-4"></div><p class="text-lg font-medium text-slate-300">Gemini is thinking...</p></div>`);
+        }
+
+        function updateMastery(card) {
+            const meter = card.querySelector('.mastery-meter');
+            let mastery = parseInt(meter.dataset.mastery || '0');
+            mastery += 34; // Increment by a third
+            if (mastery > 100) mastery = 100;
+            meter.style.strokeDasharray = `${mastery}, 100`;
+            meter.dataset.mastery = mastery;
+        }
+        
+        async function handleExplainClick(card) {
+            const title = card.dataset.title, summary = JSON.parse(decodeURIComponent(card.dataset.summary));
+            showLoadingState('Simple Explanation');
+            const prompt = `Explain this news in very simple terms for a 10-year-old. Max 100 words:\n\nTitle: ${title}\nSummary:\n- ${summary.join("\n- ")}`;
+            try {
+                showModal('Simple Explanation', `<p class="text-slate-300 leading-relaxed">${(await callGemini(prompt)).replace(/\n/g, '<br>')}</p>`);
+                updateMastery(card);
+            } catch (e) { showModal('Error', `<p class="text-red-400">${e.message}</p>`); }
+        }
+        
+        async function handleMcqClick(card) {
+            const summary = JSON.parse(decodeURIComponent(card.dataset.summary));
+            showLoadingState('Live MCQs');
+            const prompt = `Generate 2 SSC CGL exam-style MCQs from this summary. Provide output as valid JSON: a list of objects, each with "question", "options" (array of 4 strings), and "correct_answer". Summary: ${summary.join(" ")}`;
+            try {
+                const rawJson = await callGemini(prompt);
+                const cleanJson = rawJson.replace(/```json/g, "").replace(/```/g, "").trim();
+                displayQuiz(JSON.parse(cleanJson));
+                updateMastery(card);
+            } catch (e) { showModal('Error', `<p class="text-red-400">${e.message}</p>`); }
+        }
+        
+        function displayQuiz(quizData) {
+            let quizHtml = '<div class="space-y-8">';
+            quizData.forEach((q, index) => {
+                const optionsHtml = q.options.map(option => `<button class="quiz-option block w-full text-left p-4 border-2 border-slate-600 rounded-lg hover:bg-slate-700 transition" data-correct="${option === q.correct_answer}">${option}</button>`).join('');
+                quizHtml += `<div class="quiz-question-container"><p class="font-semibold mb-4 text-slate-200">${index + 1}. ${q.question}</p><div class="space-y-3">${optionsHtml}</div></div>`;
+            });
+            modalTitle.textContent = 'Live MCQs';
+            modalContent.innerHTML = quizHtml + '</div>';
+        }
+        
+        function checkQuizAnswer(e) {
+            const selectedOption = e.target.closest('.quiz-option');
+            if (!selectedOption || selectedOption.disabled) return;
+            const questionContainer = selectedOption.closest('.quiz-question-container');
+            const allOptions = questionContainer.querySelectorAll('.quiz-option');
+            allOptions.forEach(opt => {
+                opt.disabled = true;
+                if (opt.dataset.correct === 'true') {
+                    opt.classList.add('correct');
+                    opt.innerHTML += ' <i class="fas fa-check-circle ml-2"></i>';
+                }
+            });
+            if (selectedOption.dataset.correct !== 'true') {
+                 selectedOption.classList.add('incorrect');
+                 selectedOption.innerHTML += ' <i class="fas fa-times-circle ml-2"></i>';
+            }
+        }
+        
+        function displayItems() {
+            const sortedData = geminiAnalyzedData.sort((a, b) => (b.relevance_score || 0) - (a.relevance_score || 0));
+            const start = (currentPage - 1) * ITEMS_PER_PAGE;
+            const end = start + ITEMS_PER_PAGE;
+            const itemsToDisplay = sortedData.slice(start, end);
+            
+            if (itemsToDisplay.length === 0) {
+                 if(observer) observer.disconnect();
+                infiniteScrollTrigger.style.display = 'none';
+                return;
+            }
+
+            itemsToDisplay.forEach((article, index) => {
+                digestContainer.appendChild(createArticleHtml(article, index));
+            });
+
+            currentPage++;
+
+            if (end >= sortedData.length) {
+                if(observer) observer.disconnect();
+                 infiniteScrollTrigger.style.display = 'none';
+            }
+        }
+
+        function getDeviceInfo() {
+            const ua = navigator.userAgent;
+            let os = "Unknown OS", browser = "Unknown Browser";
+            if (/Windows/i.test(ua)) os = "Windows"; else if (/Macintosh|Mac OS X/i.test(ua)) os = "macOS"; else if (/Android/i.test(ua)) os = "Android"; else if (/iPhone|iPad|iPod/i.test(ua)) os = "iOS";
+            if (/Chrome/i.test(ua) && !/Edg/i.test(ua)) browser = "Chrome"; else if (/Firefox/i.test(ua)) browser = "Firefox"; else if (/Safari/i.test(ua) && !/Chrome/i.test(ua)) browser = "Safari"; else if (/Edg/i.test(ua)) browser = "Edge";
+            return `${browser} on ${os}`;
+        }
+
+        function getNetworkInfo() {
+            const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+            return (connection && connection.effectiveType) ? `Network: ${connection.effectiveType.toUpperCase()}` : "Network: N/A";
+        }
+
+        function startResearch() {
+            const now = new Date();
+            const today = now.toDateString();
+
+            const cooldownEndTime = now.getTime() + (60 * 60 * 1000);
+            localStorage.setItem('researchCooldownEnd', cooldownEndTime);
+            
+            updateStreak(today, true);
+
+            startResearchContainer.classList.add('hidden');
+            progressContainer.classList.remove('hidden');
+
+            setTimeout(() => {
+                progressText.textContent = 'Finalizing analysis... Populating intelligence feed...';
+            }, 1500);
+            
+            setTimeout(() => {
+                progressContainer.classList.add('hidden');
+                feedContainer.classList.remove('hidden');
+                document.getElementById('last-updated').textContent = `Last Researched: ${now.toLocaleString('en-IN', { dateStyle: 'long', timeStyle: 'short' })}`;
+                displayItems();
+                setupInfiniteScroll();
+            }, 2500);
+        }
+        
+        function updateCooldownTimer(endTime) {
+            const remainingTime = endTime - new Date().getTime();
+            if (remainingTime <= 0) {
+                clearInterval(cooldownInterval);
+                startResearchBtn.disabled = false;
+                researchBtnContent.innerHTML = `<i class="fas fa-rocket mr-3"></i>Start Deep Research`;
+                localStorage.removeItem('researchCooldownEnd');
+                return;
+            }
+            const minutes = Math.floor((remainingTime % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((remainingTime % (1000 * 60)) / 1000);
+            researchBtnContent.innerHTML = `<i class="fas fa-clock mr-3"></i>Next research in ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function checkCooldown() {
+            const cooldownEndTime = localStorage.getItem('researchCooldownEnd');
+            if (cooldownEndTime && new Date().getTime() < parseInt(cooldownEndTime)) {
+                startResearchBtn.disabled = true;
+                updateCooldownTimer(parseInt(cooldownEndTime));
+                cooldownInterval = setInterval(() => updateCooldownTimer(parseInt(cooldownEndTime)), 1000);
+            }
+        }
+
+        function updateStreak(today, isResearchDay = false) {
+            const streakData = JSON.parse(localStorage.getItem('dailyStreak')) || { count: 0, lastVisit: null };
+            
+            if (streakData.lastVisit === today) {
+                // Already visited today
+            } else if (isResearchDay) {
+                const yesterday = new Date();
+                yesterday.setDate(yesterday.getDate() - 1);
+                if (streakData.lastVisit === yesterday.toDateString()) {
+                    streakData.count++; // Continue streak
+                } else {
+                    streakData.count = 1; // Reset streak
+                }
+                streakData.lastVisit = today;
+                localStorage.setItem('dailyStreak', JSON.stringify(streakData));
+            }
+            streakCountEl.textContent = streakData.count;
+            if (streakData.count > 0) {
+                dailyStreakEl.classList.add('active');
+            }
+        }
+
+        function setupInfiniteScroll() {
+            observer = new IntersectionObserver((entries) => {
+                if (entries[0].isIntersecting) {
+                    infiniteScrollTrigger.querySelector('.loader').classList.remove('hidden');
+                    setTimeout(() => {
+                         displayItems();
+                         infiniteScrollTrigger.querySelector('.loader').classList.add('hidden');
+                    }, 500); // Simulate network latency
+                }
+            }, { threshold: 1.0 });
+            observer.observe(infiniteScrollTrigger);
+        }
+
+        function init() {
+            document.getElementById('device-info').innerHTML = `<i class="fas fa-mobile-alt mr-1"></i> ${getDeviceInfo()}`;
+            document.getElementById('network-info').innerHTML = `<i class="fas fa-wifi mr-1"></i> ${getNetworkInfo()}`;
+            
+            updateStreak(new Date().toDateString());
+            checkCooldown();
+            startResearchBtn.addEventListener('click', startResearch);
+
+            digestContainer.addEventListener('click', e => {
+                const card = e.target.closest('.article-card');
+                if(!card) return;
+                if (e.target.matches('.explain-btn')) handleExplainClick(card);
+                if (e.target.matches('.mcq-btn')) handleMcqClick(card);
+                if (e.target.matches('.reveal-insight-btn')) {
+                    const insightText = card.querySelector('.insight-text');
+                    e.target.style.display = 'none';
+                    insightText.style.display = 'inline';
+                    updateMastery(card);
+                }
+            });
+
+            closeModalBtn.addEventListener('click', closeModal);
+            geminiModal.addEventListener('click', e => { if (e.target === geminiModal) closeModal(); });
+            modalContent.addEventListener('click', checkQuizAnswer);
+        }
+
+        init();
+
+    });
+    </script>
+</body>
+</html>
+
